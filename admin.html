@@ -52,7 +52,7 @@ header button{background:transparent;border-color:#7a4a6c}
 </style>
 <main id="app" class="in" hidden>
  <div class="tools"><button class="main" id="add">Nouvel abonné</button><input id="q" type="search" placeholder="Nom, téléphone ou code" aria-label="Chercher"><select id="flt" aria-label="Filtrer"><option value="">Tous</option><option value="ok">Actifs</option><option value="soon">Finissent sous 7 jours</option><option value="end">Terminés</option><option value="stop">Suspendus</option></select></div>
- <div id="seed" class="sub" style="margin-bottom:16px;background:#ffe08a" hidden><h3>Dernière étape : ajoute le contenu Premium</h3><p style="margin:6px 0 12px">Choisis le fichier contenu-premium.json du dossier installation. Sans lui, les codes ne marchent pas.</p><input id="file" type="file" accept=".json,application/json" aria-label="Fichier contenu-premium.json" style="padding:10px"></div>
+ <div id="seed" class="sub" style="margin-bottom:16px;background:#ffe08a" hidden><h3>Dernière étape : ajoute le contenu Premium</h3><p style="margin:6px 0 12px">Colle ici tout le contenu de contenu-premium.json, puis touche Enregistrer. Sans lui, les sections Premium restent vides.</p><textarea id="paste" rows="5" aria-label="Contenu Premium à coller" spellcheck="false" autocapitalize="off" autocorrect="off" style="width:100%;font:16px/1.4 ui-monospace,Menlo,monospace;color:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px"></textarea><button class="main" id="saveseed" style="margin:10px 0 14px">Enregistrer</button><label>Ou choisis le fichier<input id="file" type="file" accept=".json,application/json" style="padding:10px"></label></div>
  <div id="list"></div>
  <h2 style="margin-top:36px;font-size:24px">Derniers paiements</h2><div id="pays"></div>
 </main>
@@ -159,7 +159,7 @@ let mt;const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(m
 function leave(){keep(null);subs=[];pays=[];$('list').innerHTML=$('pays').innerHTML=$('stats').innerHTML='';for(const d of document.querySelectorAll('dialog'))d.close();$('app').hidden=$('stats').hidden=$('out').hidden=true;$('login').hidden=false}
 async function enter(){
  if(!DEMO){if(!await api(`${ROOT}/admins/${tok.u}`)){const u=tok.u;leave();throw new Error(`Ce compte n'est pas administrateur. Son identifiant est : ${u}`)}
-  $('seed').hidden=!!await api(ROOT+'/premium/contenu')}
+  const pc=await api(ROOT+'/premium/contenu');let ver=0;try{ver=JSON.parse(doc(pc).json).version||1}catch(e){}$('seed').hidden=ver>=2;$('seed').querySelector('h3').textContent=ver?'Nouveau contenu Premium à coller':'Dernière étape : ajoute le contenu Premium'}
  await db.load();$('login').hidden=true;$('app').hidden=$('stats').hidden=false;$('out').hidden=DEMO;$('demo').hidden=!DEMO;draw()}
 async function run(f,ok){try{await f();await db.load();draw();if(ok)say(ok)}catch(e){say(e instanceof TypeError?'Connexion impossible. Vérifie ton internet.':e.message||'Une erreur est survenue.')}}
 
@@ -167,9 +167,11 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.
  try{await login($('mail').value.trim(),$('pass').value);$('pass').value='';await enter()}
  catch(x){$('lerr').textContent=x instanceof TypeError?'Connexion impossible. Vérifie ton internet.':x.message}
  b.disabled=false});
-$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
- try{let c;try{c=JSON.parse(await f.text())}catch(x){}if(!Array.isArray(c?.rites)||!c?.noms?.nombres)throw new Error('Ce fichier ne convient pas. Choisis contenu-premium.json.');
-  await commit([put('premium/contenu',{json:JSON.stringify(c)})]);$('seed').hidden=true;say('Contenu Premium ajouté.')}catch(x){say(x instanceof TypeError?'Connexion impossible.':x.message)}e.target.value=''});
+async function seed(t){
+ try{let c;try{c=JSON.parse(t)}catch(x){}if(!Array.isArray(c?.rites)||!c?.noms?.nombres)throw new Error('Contenu incomplet. Copie tout, de la première accolade à la dernière.');if(!(c.version>=2&&c.portrait))throw new Error("C'est l'ancien contenu. Colle le nouveau contenu-premium.json.");
+  await commit([put('premium/contenu',{json:JSON.stringify(c)})]);$('seed').hidden=true;$('paste').value='';say('Contenu Premium ajouté.')}catch(x){say(x instanceof TypeError?'Connexion impossible.':x.message)}}
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(f)await seed(await f.text());e.target.value=''});
+$('saveseed').addEventListener('click',()=>seed($('paste').value));
 $('out').addEventListener('click',()=>leave());
 for(const i of['q','flt'])$(i).addEventListener('input',draw);
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
