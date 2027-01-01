@@ -9,7 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Horoscope">
-<meta name="claude:search" content="Application d'horoscope en français avec un écran d'accueil à boutons colorés sur fond prune. Chaque bouton ouvre une page : horoscope du jour, thème de naissance avec ascendant, compatibilité des signes ou des noms, numérologie, rituels, ciel du jour avec les positions calculées des planètes. Certaines sections sont marquées Premium et verrouillées. Aussi : astrologie, zodiaque, voyance.">
+<meta name="claude:search" content="Application d'horoscope en français avec un écran d'accueil à boutons colorés sur fond prune. Chaque bouton ouvre une page : horoscope du jour, portrait détaillé (personnalité, mission, métiers), thème de naissance avec ascendant, compatibilité des signes ou des noms, numérologie, rituels, ciel du jour avec les positions calculées des planètes. Certaines sections sont marquées Premium et verrouillées. Aussi : astrologie, zodiaque, voyance.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Outfit:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#2b0b25;--lift:#47193d;--ink:#fff4f6;--soft:#e3bcd6;--hot:#ff8fa3;--dark:#35102c;--t:'Yeseva One',Georgia,serif}
@@ -36,13 +36,14 @@ button{cursor:pointer}select,input{width:100%;padding:0 12px}label{display:block
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{display:flex;flex-direction:column;min-height:164px;padding:16px;border-radius:24px;color:var(--dark);text-decoration:none;position:relative;line-height:1.25}
 .tile>svg{width:44px;height:44px;fill:var(--dark);margin-bottom:auto}.tile b{font-size:18px;margin-top:12px}.tile span{font-size:14px}
+.wide{grid-column:1/-1;flex-direction:row;align-items:center;gap:18px;min-height:96px;background:#ffe08a}.wide>svg{margin:0;flex:none}.wide b{display:block;margin:0}
 .tile:active{transform:scale(.97)}
 .tile i{position:absolute;top:14px;right:12px;display:flex;gap:4px;align-items:center;font:700 13px/1 Outfit,sans-serif;background:var(--dark);color:var(--ink);padding:6px 9px;border-radius:12px}.tile i svg{width:12px;height:12px}
 @media(min-width:640px){.tiles{grid-template-columns:repeat(3,1fr)}}
 </style>
 <main data-v="accueil"><div class="in">
 <a id="home" href="#horoscope"><p class="soft">Ton horoscope du jour</p><h1 id="hsign"></h1><svg id="sky" viewBox="0 0 120 100" role="img" aria-label="Constellation stylisée du signe"></svg><p id="hgen"></p><span class="btn">Lire la suite</span></a>
-<div class="tiles"><a class="tile" style="background:#ffd3a8" href="#signe"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l5 14 15 1-12 9 4 15-12-9-12 9 4-15L4 19l15-1z"/></svg><b>Mon thème</b><span>Signe, lune, ascendant</span><i data-badge="signe" hidden><svg aria-hidden="true"><use href="#cad"/></svg>Premium</i></a><a class="tile" style="background:#ff8fa3" href="#signes"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="24" r="14"/><circle cx="31" cy="24" r="14" fill="none" stroke="#35102c" stroke-width="3"/></svg><b>Compatibilité des signes</b><span>Selon leur angle</span><i data-badge="signes" hidden><svg aria-hidden="true"><use href="#cad"/></svg>Premium</i></a><a class="tile" style="background:#ffb9cf" href="#noms"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41C6 28 6 12 16 10c5-1 7 3 8 6 1-3 3-7 8-6 10 2 10 18-8 31z"/></svg><b>Compatibilité des noms</b><span>Prénoms et noms</span><i data-badge="noms" hidden><svg aria-hidden="true"><use href="#cad"/></svg>Premium</i></a><a class="tile" style="background:#a9e5d8" href="#chance"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="9"/><g fill="#a9e5d8"><circle cx="15" cy="15" r="4"/><circle cx="33" cy="15" r="4"/><circle cx="24" cy="24" r="4"/><circle cx="15" cy="33" r="4"/><circle cx="33" cy="33" r="4"/></g></svg><b>Numéros de chance</b><span>Selon ma naissance</span><i data-badge="chance" hidden><svg aria-hidden="true"><use href="#cad"/></svg>Premium</i></a><a class="tile" style="background:#dcc8ff" href="#magie"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2c6 7 7 10 7 13a7 7 0 01-14 0c0-3 1-6 7-13zM15 25h18v19H15z"/></svg><b>Magie blanche</b><span>Rituels simples</span><i data-badge="magie" hidden><svg aria-hidden="true"><use href="#cad"/></svg>Premium</i></a><a class="tile" style="background:#fff4f6" href="#lune"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 4a20 20 0 100 40A23 23 0 0131 4z"/></svg><b>Le ciel du jour</b><span>Lune et planètes</span><i data-badge="lune" hidden><svg aria-hidden="true"><use href="#cad"/></svg>Premium</i></a></div>
+<div class="tiles"><a class="tile wide" href="#portrait"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="11"/><path d="M4 46c0-12 9-18 20-18s20 6 20 18z"/></svg><div><b>Ma personnalité</b><span>Mon caractère, ma mission et mes métiers</span></div></a><a class="tile" style="background:#ffd3a8" href="#signe"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l5 14 15 1-12 9 4 15-12-9-12 9 4-15L4 19l15-1z"/></svg><b>Mon thème</b><span>Signe, lune, ascendant</span><i data-badge="signe" hidden><svg aria-hidden="true"><use href="#cad"/></svg>Premium</i></a><a class="tile" style="background:#ff8fa3" href="#signes"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="24" r="14"/><circle cx="31" cy="24" r="14" fill="none" stroke="#35102c" stroke-width="3"/></svg><b>Compatibilité des signes</b><span>Selon leur angle</span><i data-badge="signes" hidden><svg aria-hidden="true"><use href="#cad"/></svg>Premium</i></a><a class="tile" style="background:#ffb9cf" href="#noms"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41C6 28 6 12 16 10c5-1 7 3 8 6 1-3 3-7 8-6 10 2 10 18-8 31z"/></svg><b>Compatibilité des noms</b><span>Prénoms et noms</span><i data-badge="noms" hidden><svg aria-hidden="true"><use href="#cad"/></svg>Premium</i></a><a class="tile" style="background:#a9e5d8" href="#chance"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="5" width="38" height="38" rx="9"/><g fill="#a9e5d8"><circle cx="15" cy="15" r="4"/><circle cx="33" cy="15" r="4"/><circle cx="24" cy="24" r="4"/><circle cx="15" cy="33" r="4"/><circle cx="33" cy="33" r="4"/></g></svg><b>Numéros de chance</b><span>Selon ma naissance</span><i data-badge="chance" hidden><svg aria-hidden="true"><use href="#cad"/></svg>Premium</i></a><a class="tile" style="background:#dcc8ff" href="#magie"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2c6 7 7 10 7 13a7 7 0 01-14 0c0-3 1-6 7-13zM15 25h18v19H15z"/></svg><b>Magie blanche</b><span>Rituels simples</span><i data-badge="magie" hidden><svg aria-hidden="true"><use href="#cad"/></svg>Premium</i></a><a class="tile" style="background:#fff4f6" href="#lune"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 4a20 20 0 100 40A23 23 0 0131 4z"/></svg><b>Le ciel du jour</b><span>Lune et planètes</span><i data-badge="lune" hidden><svg aria-hidden="true"><use href="#cad"/></svg>Premium</i></a></div>
 </div></main>
 <style>
 #signs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0}#signs button{padding:8px 0;font-size:13px;line-height:1.2}#signs b{display:block;font-size:24px;font-weight:400}#signs [aria-pressed=true]{background:var(--hot);color:var(--dark)}
@@ -57,13 +58,22 @@ button{cursor:pointer}select,input{width:100%;padding:0 12px}label{display:block
 <p id="date"></p><p id="meta" class="soft"></p>
 <div id="signs" role="group" aria-label="Choisir un signe"></div>
 <div id="days" role="group" aria-label="Choisir un jour"></div>
-<p id="gen"></p><div id="cats"></div><button id="copy">Copier mon horoscope</button>
+<p id="gen"></p><div class="tip"><h3>Conseil du jour</h3><p id="tip"></p></div><div id="cats"></div><div id="trans" style="margin-bottom:24px"></div><button id="copy">Copier mon horoscope</button>
 </div></main>
 <main data-v="signe" class="" hidden><div class="in"><a class="back" href="#accueil"><svg aria-hidden="true"><use href="#fl"/></svg>Accueil</a>
 <h1>Mon thème de naissance</h1>
 <label>Date de naissance<input id="bdate" type="date" min="1900-01-01" max="2049-12-31"></label>
 <div class="two" style="margin-top:12px"><label>Heure (si connue)<input id="btime" type="time"></label><label>Ville de naissance<select id="city"></select></label></div>
-<p id="mine" aria-live="polite" style="margin-bottom:16px"></p><div id="chart" class="rows"></div><a class="btn" href="#horoscope">Voir mon horoscope</a>
+<p id="mine" aria-live="polite" style="margin-bottom:16px"></p><div id="chart" class="rows"></div><a class="btn" href="#portrait" style="margin-top:20px">Lire ma personnalité</a>
+</div></main>
+<style>
+#port section{border-top:1px solid #6b3560;padding:22px 0}#port h2{margin:0 0 6px}#port .soft{font-size:15px;margin-bottom:10px}#port p+p{margin-top:10px}#port ul{margin:10px 0 0;padding-left:20px}
+#port .jobs{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}#port .jobs li{background:#ffe08a;color:var(--dark);border-radius:16px;padding:6px 14px;font-weight:500}
+.tip{background:var(--lift);border-radius:20px;padding:18px;margin-bottom:22px}.tip h3{margin-bottom:4px}
+</style>
+<main data-v="portrait" hidden><div class="in"><a class="back" href="#accueil"><svg aria-hidden="true"><use href="#fl"/></svg>Accueil</a>
+<h1>Ma personnalité</h1>
+<p id="pintro" class="soft" style="margin-bottom:20px"></p><div id="port"></div>
 </div></main>
 <main data-v="signes" class="" hidden><div class="in"><a class="back" href="#accueil"><svg aria-hidden="true"><use href="#fl"/></svg>Accueil</a>
 <h1>Compatibilité des signes</h1>
@@ -159,6 +169,8 @@ function lon(n,ms){
  return mod(Math.atan2(p[1]-e[1],p[0]-e[0])/RAD+1.396971*T-.00478*sn(125.04-1934.136*T)-(n==='Soleil'?.0057:0));
 }
 const speed=(n,ms)=>{const d=lon(n,ms+432e5)-lon(n,ms-432e5);return mod(d+180)-180};
+const node=ms=>mod(125.0445479-1934.1362891*cent(ms));
+const midheaven=(ms,lng)=>{const d=ms/864e5+2440587.5-2451545,T=d/36525,R=mod(280.46061837+360.98564736629*d+lng),e=23.4392911-.0130042*T;return mod(Math.atan2(sn(R),cs(R)*cs(e))/RAD)};
 function ascendant(ms,lat,lng){
  const d=ms/864e5+2440587.5-2451545,T=d/36525,R=mod(280.46061837+360.98564736629*d+.000387933*T*T+lng),e=23.4392911-.0130042*T;
  return mod(Math.atan2(cs(R),-(sn(R)*cs(e)+Math.tan(lat*RAD)*sn(e)))/RAD);
@@ -174,6 +186,56 @@ const ASP=[["Conjonction","Même signe. La tradition y voit une forte ressemblan
 const BODY=['Soleil','Lune','Mercure','Vénus','Mars','Jupiter','Saturne','Uranus','Neptune','Pluton'];
 const MAJ=[[0,'conjonction','énergies réunies'],[60,'sextile','soutien'],[90,'carré','tension'],[120,'trigone','harmonie'],[180,'opposition','face-à-face']];
 const CITY=[['Abidjan',5.36,-4.01,'Africa/Abidjan'],['Accra',5.6,-.19,'Africa/Accra'],['Alger',36.75,3.06,'Africa/Algiers'],['Antananarivo',-18.88,47.51,'Indian/Antananarivo'],['Bamako',12.64,-8,'Africa/Bamako'],['Bouaké',7.69,-5.03,'Africa/Abidjan'],['Brazzaville',-4.26,15.24,'Africa/Brazzaville'],['Bruxelles',50.85,4.35,'Europe/Brussels'],['Casablanca',33.57,-7.59,'Africa/Casablanca'],['Conakry',9.64,-13.58,'Africa/Conakry'],['Cotonou',6.37,2.39,'Africa/Porto-Novo'],['Dakar',14.72,-17.47,'Africa/Dakar'],['Daloa',6.88,-6.45,'Africa/Abidjan'],['Douala',4.05,9.7,'Africa/Douala'],['Genève',46.2,6.14,'Europe/Zurich'],['Kinshasa',-4.44,15.27,'Africa/Kinshasa'],['Korhogo',9.46,-5.63,'Africa/Abidjan'],['Lagos',6.52,3.38,'Africa/Lagos'],['Libreville',.42,9.47,'Africa/Libreville'],['Lomé',6.13,1.22,'Africa/Lome'],['Londres',51.51,-.13,'Europe/London'],['Lyon',45.76,4.84,'Europe/Paris'],['Marseille',43.3,5.37,'Europe/Paris'],['Montréal',45.5,-73.57,'America/Toronto'],['New York',40.71,-74.01,'America/New_York'],['Niamey',13.51,2.13,'Africa/Niamey'],['Ouagadougou',12.37,-1.52,'Africa/Ouagadougou'],['Paris',48.86,2.35,'Europe/Paris'],['Port-au-Prince',18.54,-72.34,'America/Port-au-Prince'],['San-Pédro',4.75,-6.64,'Africa/Abidjan'],['Tunis',36.81,10.18,'Africa/Tunis'],['Yamoussoukro',6.83,-5.29,'Africa/Abidjan'],['Yaoundé',3.85,11.5,'Africa/Douala']];
+const LUNH=["Ta sensibilité est forte et se voit.","Tu as besoin de te sentir en sécurité.","Parler te soulage.","Tu as envie de cocon et de souvenirs.","Le cœur est léger et joueur.","Tu te calmes en étant utile.","L'humeur des autres influence la tienne.","Les émotions sont profondes, parfois secrètes.","Tu respires mieux en changeant d'air.","Tu gardes tes émotions pour toi, en public.","L'amitié te réchauffe.","Tu as besoin de solitude."];
+const TIPS=["Dis ce que tu ressens avant que ça déborde, et garde une heure rien que pour toi.","Range un compte, un tiroir ou une idée : le concret te fera du bien.","Envoie le message que tu repousses et pose une question de plus que d'habitude.","Passe du temps avec les tiens, ou rends ton coin plus accueillant.","Fais une chose pour le plaisir, sans chercher à être utile.","Choisis trois tâches, finis-les, puis arrête-toi vraiment.","Demande à l'autre ce dont il a besoin, puis dis ce qu'il te faut.","Laisse une question difficile venir à toi, sans vouloir tout régler ce soir.","Lis, apprends ou parle avec quelqu'un qui voit les choses autrement.","Montre ton travail à une personne qui compte.","Réponds à une invitation ou propose ton aide à un ami.","Dors, marche, fais silence : ce temps n'est pas perdu."];
+const DOM=["ta personne et ton image","tes ressources et ta sécurité","tes échanges et tes proches","ton foyer et tes racines","l'amour, le jeu et la création","ton quotidien et ton organisation","le couple et les partenariats","les changements profonds et le partage","les voyages et les études","ta carrière et ta réputation","tes amis et tes projets","le repos et la vie intérieure"];
+// Soleil : portrait, forces, défis, relations
+const SOL=[
+["Tu avances d'abord, tu réfléchis ensuite. Les débuts t'excitent, l'attente t'épuise. Tu dis les choses en face et tu respectes ceux qui font pareil. Derrière cette vivacité, il y a un besoin sincère de te sentir vivant et utile.","Courage, franchise, esprit d'initiative","Impatience, colère rapide, projets laissés en route","Tu aimes conquérir et être surpris. Tu as besoin d'un lien où chacun garde sa liberté de mouvement."],
+["Tu construis lentement, mais ce que tu bâtis tient. Tu aimes le concret, le beau et les plaisirs simples. On peut compter sur toi, à condition de ne pas te bousculer. Changer d'avis te demande du temps.","Patience, loyauté, sens pratique","Entêtement, possessivité, peur du changement","Tu cherches la stabilité et la tendresse. Tu montres ton amour par des gestes plus que par des mots."],
+["Ta tête tourne vite et ta curiosité n'a pas de fond. Tu relies les gens et les idées avec facilité. Tu t'adaptes à tous les milieux, au point parfois de te demander lequel est vraiment le tien.","Aisance à parler, adaptation, humour","Dispersion, nervosité, difficulté à choisir","Tu as besoin de complicité et de conversation. L'ennui te fait plus peur que les disputes."],
+["Tu ressens tout, même ce qu'on ne dit pas. Ta mémoire est longue et ton besoin de protéger les tiens est immense. Tu te caches sous une carapace quand le monde devient trop dur.","Empathie, mémoire, sens de la famille","Susceptibilité, repli, attachement au passé","Tu donnes beaucoup et tu attends de la sécurité. Te sentir choisi compte énormément pour toi."],
+["Tu as de la chaleur et de la présence. Tu aimes donner, créer et être reconnu pour ce que tu fais. Ta générosité est réelle, ta fierté aussi. Le manque de considération te blesse plus que tu ne l'avoues.","Générosité, confiance, créativité","Orgueil, besoin d'attention, autorité excessive","Tu aimes avec éclat et fidélité. Tu as besoin d'admirer et d'être admiré."],
+["Tu vois le détail que les autres ratent. Tu aimes comprendre, améliorer et rendre service. Ton exigence commence par toi-même, souvent trop fort. Ta discrétion cache une grande finesse.","Analyse, fiabilité, sens du service","Autocritique, inquiétude, perfectionnisme","Tu aimes avec attention et prudence. On gagne ta confiance par la constance."],
+["Tu cherches l'équilibre, la justice et la beauté. Tu sais écouter les deux côtés et apaiser une dispute. Mais à force de ménager tout le monde, tu peux oublier ce que tu veux, toi.","Diplomatie, goût, sens de l'équité","Indécision, peur du conflit, dépendance au regard des autres","Le lien à deux est central pour toi. Tu as besoin de respect et d'élégance dans la relation."],
+["Tu vas au fond des choses et tu détestes les faux-semblants. Tes émotions sont puissantes, même quand ton visage ne montre rien. Tu sais traverser une crise et en sortir transformé.","Volonté, intuition, loyauté absolue","Méfiance, jalousie, rancune","Tu aimes entièrement ou pas du tout. La confiance est ta condition première."],
+["Tu regardes loin. Tu as besoin d'espace, de sens et de projets plus grands que le quotidien. Ton optimisme entraîne les autres, ta franchise les surprend parfois.","Enthousiasme, ouverture, goût d'apprendre","Excès, promesses trop rapides, manque de tact","Tu aimes un compagnon de route. Te sentir enfermé te fait fuir."],
+["Tu prends la vie au sérieux et tu vises haut, sans bruit. Tu sais attendre, t'organiser et tenir. Ta réserve passe pour de la froideur, alors que tu te soucies beaucoup de tes responsabilités.","Discipline, endurance, sens des responsabilités","Rigidité, pessimisme, difficulté à se détendre","Tu t'engages lentement et durablement. Tu prouves ton amour en étant là."],
+["Tu penses autrement et tu tiens à ta liberté. Les idées, l'amitié et le progrès te passionnent. Tu es proche de tous et parfois difficile à approcher vraiment.","Originalité, indépendance, esprit humaniste","Distance, entêtement, esprit de contradiction","L'amitié est la base de tes amours. Tu as besoin d'air et de respect mutuel."],
+["Tu captes les ambiances comme une éponge. Ton imagination est vaste et ta compassion sincère. Tu as besoin de rêver, de créer et de te retirer par moments pour te retrouver.","Sensibilité, imagination, compassion","Fuite, confusion, difficulté à dire non","Tu aimes sans calculer. Il te faut quelqu'un de doux qui t'aide à garder les pieds sur terre."]];
+const LUN=["Tes émotions sont vives et passent vite. Agir te calme.","Tu te rassures par le confort, la routine et le contact.","Tu comprends ce que tu ressens en en parlant.","Ta vie intérieure est riche. Le foyer est ton refuge.","Tu as besoin de chaleur et de reconnaissance pour te sentir bien.","Tu apaises tes inquiétudes en mettant de l'ordre.","Tu as besoin d'harmonie et tu supportes mal les cris.","Tu ressens avec intensité et tu le montres peu.","Tu retrouves le moral en bougeant et en faisant des projets.","Tu contrôles tes émotions et tu demandes rarement de l'aide.","Tu prends du recul sur ce que tu ressens, parfois trop.","Tu absorbes les émotions des autres. Le silence te répare."];
+const ASCT=["On te voit direct, énergique et pressé d'agir.","On te voit calme, solide et agréable à vivre.","On te voit vif, bavard et curieux de tout.","On te voit doux, prudent et protecteur.","On te remarque : allure, chaleur, assurance.","On te voit discret, soigné et attentif.","On te voit souriant, élégant et conciliant.","On te trouve magnétique et un peu mystérieux.","On te voit ouvert, franc et plein d'élan.","On te voit sérieux, posé et digne de confiance.","On te voit original, amical et indépendant.","On te voit sensible, rêveur et accueillant."];
+// Nœud Nord : direction de vie selon la tradition
+const NOD=[
+["Apprendre à exister par toi-même","Tu sais très bien faire plaisir et t'accorder aux autres. Ton chemin consiste à décider seul, à oser commencer et à t'affirmer sans demander la permission."],
+["Construire ta propre sécurité","Tu connais l'intensité et les crises. Ton chemin consiste à bâtir du simple et du durable, à connaître ta valeur et à goûter la paix."],
+["Écouter, apprendre et transmettre","Tu as de grandes convictions. Ton chemin consiste à poser des questions, à t'intéresser à ton entourage et à partager ce que tu sais avec des mots simples."],
+["Créer un vrai foyer intérieur","Tu sais porter des responsabilités. Ton chemin consiste à accueillir tes émotions, à prendre soin et à te laisser aimer sans devoir le mériter."],
+["Briller et créer avec ton cœur","Tu te fonds facilement dans le groupe. Ton chemin consiste à prendre ta place, à créer et à assumer ce qui te rend unique."],
+["Servir avec méthode","Tu rêves et tu ressens beaucoup. Ton chemin consiste à donner une forme à tes rêves, avec des habitudes, un savoir-faire et une aide concrète."],
+["Apprendre à faire équipe","Tu sais te débrouiller seul. Ton chemin consiste à écouter, à partager les décisions et à construire des liens équitables."],
+["Te transformer et faire confiance","Tu aimes ce qui est sûr et connu. Ton chemin consiste à lâcher ce qui est usé, à partager en profondeur et à accepter de changer."],
+["Chercher du sens et voir plus loin","Tu recueilles beaucoup d'informations. Ton chemin consiste à te forger une vision, à voyager par l'esprit ou par la route et à suivre ta vérité."],
+["Prendre tes responsabilités","Tu restes attaché à la famille et au passé. Ton chemin consiste à viser un objectif à toi, à grandir en autonomie et à devenir une référence."],
+["Agir pour le collectif","Tu sais attirer la lumière. Ton chemin consiste à mettre ton talent au service d'un groupe, d'une cause ou d'une idée nouvelle."],
+["Faire confiance et lâcher prise","Tu analyses et tu contrôles. Ton chemin consiste à accepter l'imparfait, à développer ta compassion et à écouter ton intuition."]];
+// Milieu du Ciel ou Soleil : façon de travailler, domaines associés
+const MET=[
+["Tu donnes ton meilleur quand il faut lancer, décider et relever un défi.",["Entrepreneur","Sport et coaching","Secours et sécurité","Mécanique","Commerce","Chirurgie"]],
+["Tu excelles dans ce qui demande patience, goût et sens du concret.",["Agriculture","Cuisine et pâtisserie","Banque et comptabilité","Immobilier","Mode et beauté","Artisanat"]],
+["Tu es à l'aise partout où l'on parle, écrit, vend ou relie les gens.",["Journalisme","Enseignement","Vente","Communication","Traduction","Transport et logistique"]],
+["Tu réussis là où il faut prendre soin, nourrir ou accueillir.",["Soins infirmiers","Petite enfance","Restauration et hôtellerie","Travail social","Histoire et patrimoine","Immobilier"]],
+["Tu rayonnes quand tu peux créer, diriger ou être sur le devant de la scène.",["Direction d'équipe","Arts de la scène","Événementiel","Création de mode","Marketing","Enseignement"]],
+["Ta précision et ton sens du service font de toi un pilier.",["Santé et pharmacie","Laboratoire","Comptabilité","Qualité et contrôle","Secrétariat","Informatique"]],
+["Tu excelles dans la médiation, l'esthétique et le travail à deux.",["Droit et médiation","Ressources humaines","Décoration","Diplomatie","Esthétique","Relations publiques"]],
+["Tu es fait pour chercher, comprendre et transformer ce qui est caché.",["Enquête et police","Psychologie","Recherche","Finance et assurance","Médecine","Cybersécurité"]],
+["Tu as besoin d'horizon, de contacts variés et d'une cause qui te parle.",["Tourisme","Enseignement supérieur","Édition","Commerce international","Droit","Aviation"]],
+["Tu montes pas à pas vers des postes de confiance.",["Administration publique","Gestion de projet","Bâtiment et ingénierie","Direction d'entreprise","Banque","Architecture"]],
+["Tu aimes inventer, moderniser et travailler librement.",["Développement web","Électronique","Associations et ONG","Recherche et innovation","Télécoms","Audiovisuel"]],
+["Ton imagination et ton écoute sont tes meilleurs outils.",["Musique","Cinéma et photo","Soins et accompagnement","Travail social","Métiers de la mer","Design"]]];
+const LIFE={1:"ouvrir la voie et devenir indépendant",2:"rapprocher les gens et coopérer",3:"t'exprimer et répandre la joie",4:"construire des bases solides",5:"explorer et vivre libre",6:"prendre soin et créer l'harmonie",7:"chercher la vérité et approfondir",8:"réaliser de grands projets avec justesse",9:"donner et servir plus large que toi",11:"inspirer les autres par ton intuition",22:"bâtir quelque chose d'utile à beaucoup",33:"guider avec bonté"};
+const NAT={Soleil:'ton identité et ta volonté',Lune:'tes émotions',Mercure:'ta façon de penser et de parler','Vénus':'tes affections',Mars:'ton énergie',Ascendant:'ton image et ton élan'};
+const TRA={conjonction:"met fortement l'accent sur",sextile:'soutient en douceur',carré:'met sous tension',trigone:'favorise',opposition:'pousse à équilibrer'};
 const RITES=[
 ["Attirer la chance","1 feuille de laurier, 1 stylo, 1 petit tissu vert",["Écris un mot sur la feuille : ce que tu veux attirer.","Tiens-la entre tes mains et imagine la journée où cela arrive.","Plie-la dans le tissu et garde-la sept jours dans ton sac.","Le septième jour, rends-la à la terre en disant merci."]],
 ["S'ouvrir à l'amour","1 bougie rose, 1 feuille de papier, quelques pétales",["Allume la bougie sur un support stable.","Écris trois qualités que tu offres et trois que tu espères trouver.","Lis-les à voix haute, puis pose les pétales sur la feuille.","Éteins la bougie et range la feuille près de ton lit."]],
@@ -205,7 +267,9 @@ try{Object.assign(st,JSON.parse(localStorage.getItem('horoscope')||'{}'),{d:0})}
 const day=()=>new Date(now.getFullYear(),now.getMonth(),now.getDate()+st.d,12);
 const rnd=(n,s,k)=>{let h=Math.imul(n*31+s*7+k*101,2654435761);h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return(h>>>0)/4294967296};
 function read(s,date){const ms=+date,at=(n,bank)=>{const l=lon(n,ms);return[n,l,bank[(sgn(l)-s+12)%12]]};
- return{gen:at('Lune',MOONT)[2],cats:[['Amour',...at('Vénus',VENT)],['Travail',...at('Mercure',MERT)],['Énergie',...at('Mars',MART)]]}}
+ return{gen:at('Lune',MOONT)[2],tip:at('Lune',TIPS)[2],cats:[['Émotions',...at('Lune',LUNH)],['Amour',...at('Vénus',VENT)],['Travail',...at('Mercure',MERT)],['Énergie',...at('Mars',MART)],['Ce mois-ci',...at('Soleil',DOM.map(x=>`La lumière est sur ${x}.`))],['Chance et croissance',...at('Jupiter',DOM.map(x=>`La tradition y voit des ouvertures côté ${x}.`))],['Effort à fournir',...at('Saturne',DOM.map(x=>`La tradition y demande patience et sérieux côté ${x}.`))]]}}
+const leave=(n,ms)=>{const q=sgn(lon(n,ms)),step=n==='Lune'?36e5:864e5;let t=ms;for(let i=0;i<1100;i++){t+=step;if(sgn(lon(n,t))!==q)break}return new Date(t)};
+const fdate=(d,n)=>d.toLocaleDateString('fr-FR',n==='Lune'?{weekday:'long',day:'numeric',month:'long'}:{day:'numeric',month:'long',year:'numeric'});
 // heure locale de naissance vers temps universel, avec le fuseau de l'époque
 function utc(ds,ts,tz){const[y,m,d]=ds.split('-').map(Number),[H,I]=(ts||'0:0').split(':').map(Number),w=Date.UTC(y,m-1,d,H,I);let t=w;
  for(let i=0;i<2;i++){const q=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(new Date(t)).map(x=>[x.type,+x.value]));t=w-(Date.UTC(q.year,q.month-1,q.day,q.hour,q.minute,q.second)-t)}return t}
@@ -214,7 +278,7 @@ function birth(){
  const c=CITY.find(x=>x[0]===st.city),exact=!!(c&&st.btime);
  let a,b;if(exact)a=b=utc(st.bdate,st.btime,c[3]);else{a=utc(st.bdate,'',c?c[3]:'UTC');b=a+864e5-6e4;if(!c){a-=504e5;b+=432e5}}
  const mid=(a+b)/2;
- return{exact,mid,sure:n=>sgn(lon(n,a))===sgn(lon(n,b)),asc:exact?ascendant(mid,c[1],c[2]):null}}
+ return{exact,mid,sure:n=>sgn(lon(n,a))===sgn(lon(n,b)),mc:exact?midheaven(mid,c[2]):null,asc:exact?ascendant(mid,c[1],c[2]):null}}
 const row=(a,b)=>`<div><span>${a}</span><span>${b}</span></div>`;
 const master=n=>{while(n>9&&![11,22,33].includes(n))n=[...String(n)].reduce((a,c)=>a+ +c,0);return n};
 const opts=(a,v)=>a.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${t}</option>`).join('');
@@ -228,7 +292,7 @@ $('days').innerHTML=[['Hier',-1],["Aujourd'hui",0],['Demain',1]].map(([t,d])=>`<
 const TEST=new URLSearchParams(location.search).has('test');
 const PREMIUM=['noms','magie'];
 const LOCK={noms:['Section Premium','Découvre le nombre de chaque nom en numérologie, leur accord et les lettres en commun.'],magie:['5 autres rituels','Amour, purification, protection, abondance et lâcher-prise, avec le matériel et les étapes.']};
-const VIEWS=['accueil','horoscope','signe','signes','noms','chance','magie','lune','premium'];
+const VIEWS=['accueil','horoscope','portrait','signe','signes','noms','chance','magie','lune','premium'];
 function gate(){
  const shut=v=>PREMIUM.includes(v)&&!(TEST&&st.test);
  document.querySelectorAll('[data-lock]').forEach(e=>{const v=e.dataset.lock;e.hidden=!shut(v);e.innerHTML=`<svg aria-hidden="true"><use href="#cad"/></svg><h3>${LOCK[v][0]}</h3><p>${LOCK[v][1]}</p><a class="btn" href="#premium">Voir Premium</a>`});
@@ -254,7 +318,8 @@ function draw(){
   +x[6].map(([a,b],i)=>{const q=i%3?1.5:2.3;return`<circle cx="${a}" cy="${b}" r="${q*2.2}" fill="#ff8fa3" opacity=".2"/><circle cx="${a}" cy="${b}" r="${q}" fill="#fff4f6"/>`}).join('');
  press('signs','s',st.s);press('days','d',st.d);
  $('gen').textContent=r.gen;
- $('cats').innerHTML=r.cats.map(([t,n,l,m])=>`<div class="cat"><h3>${t}</h3><p class="soft">${n} en ${deg(l)}</p><p>${m}</p></div>`).join('');
+ $('tip').textContent=r.tip;
+ $('cats').innerHTML=r.cats.map(([t,n,l,m])=>`<div class="cat"><h3>${t}</h3><p class="soft">${n} en ${deg(l)}, jusqu'au ${fdate(leave(n,+d),n)}</p><p>${m}</p></div>`).join('');
  $('hsign').textContent=x[0];$('hgen').textContent=read(st.s,new Date(now.getFullYear(),now.getMonth(),now.getDate(),12)).gen;
  // naissance
  for(const k of['bdate','btime'])if($(k).value!==st[k])$(k).value=st[k];
@@ -264,6 +329,23 @@ function draw(){
  else{const f=n=>B.exact?deg(lon(n,B.mid)):B.sure(n)?S[sgn(lon(n,B.mid))][0]:'Heure et ville nécessaires';
   $('mine').textContent=B.sure('Soleil')?`Tu es ${S[sgn(lon('Soleil',B.mid))][0]}${B.exact?`, ascendant ${S[sgn(B.asc)][0]}`:''}.`:"Le Soleil change de signe ce jour-là : ajoute l'heure et la ville pour connaître ton signe.";
   $('chart').innerHTML=row('Ascendant',B.exact?deg(B.asc):'Heure et ville nécessaires')+BODY.map(n=>row(n,f(n))).join('')}
+ // transits : ciel du jour comparé au thème de naissance
+ if(!B)$('trans').innerHTML='<div class="tip"><h3>Pour un horoscope vraiment personnel</h3><p>Entre ta naissance dans <a href="#signe">Mon thème</a> : ce que le ciel du jour touche chez toi s\'affichera ici.</p></div>';
+ else{const nat=Object.keys(NAT).filter(n=>n==='Ascendant'?B.exact:B.exact||n!=='Lune').map(n=>[n,n==='Ascendant'?B.asc:lon(n,B.mid)]),hit=[];
+  for(const q of BODY)if(q!=='Lune')for(const[n,l]of nat){const g=Math.abs(mod(lon(q,+d)-l+180)-180);for(const[t,a]of MAJ){const o=Math.abs(g-t);if(o<=2)hit.push([o,q,n,a])}}
+  $('trans').innerHTML='<h2>Ce que le ciel touche chez toi</h2>'+(hit.sort((a,b)=>a[0]-b[0]).slice(0,5).map(([o,q,n,a])=>`<div class="cat" style="margin-bottom:16px"><h3>${q} en ${a} avec ${n==='Ascendant'?'ton':({Lune:'ta','Vénus':'ta'}[n]||'ton')} ${n} de naissance</h3><p class="soft">Écart : ${o.toFixed(1).replace('.',',')}°</p><p>Ce passage ${TRA[a]} ${NAT[n]}.</p></div>`).join('')||'<p>Aucun contact fort ce jour-là : journée plutôt neutre pour ton thème.</p>')}
+ // portrait
+ {const so=B&&B.sure('Soleil')?sgn(lon('Soleil',B.mid)):st.s,q=SOL[so],hr='<p class="soft">Ajoute ton heure et ta ville de naissance dans <a href="#signe">Mon thème</a> pour lire cette partie.</p>';
+  const sec=(t,s,b)=>`<section><h2>${t}</h2>${s?`<p class="soft">${s}</p>`:''}${b}</section>`,jobs=a=>`<ul class="jobs">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  const mc=B&&B.exact?sgn(B.mc):null,moon=B&&(B.exact||B.sure('Lune'))?sgn(lon('Lune',B.mid)):null,nd=B?sgn(node(B.mid)):null;
+  let lp='';if(B){const[Y,Mo,D]=st.bdate.split('-').map(Number);const v=master(master(D)+master(Mo)+master(Y));lp=`<p>En numérologie, ton chemin de vie est le ${v} : ${LIFE[v]}.</p>`}
+  $('pintro').innerHTML=B?`Portrait calculé pour ta naissance, signe ${S[so][0]}.`:`Portrait général du signe ${S[so][0]}. Entre ta naissance dans <a href="#signe">Mon thème</a> pour le tien.`;
+  $('port').innerHTML=sec('Ton caractère',`Soleil en ${S[so][0]}`,`<p>${q[0]}</p><p><b>Forces :</b> ${q[1]}.</p><p><b>Défis :</b> ${q[2]}.</p>`)
+  +sec('Tes émotions',moon===null?'':`Lune en ${S[moon][0]}`,moon===null?hr:`<p>${LUN[moon]}</p>`)
+  +sec('Ce que les autres voient',B&&B.exact?`Ascendant ${S[sgn(B.asc)][0]}`:'',B&&B.exact?`<p>${ASCT[sgn(B.asc)]}</p>`:hr)
+  +sec('En amour',`Soleil en ${S[so][0]}`,`<p>${q[3]}</p>`)
+  +sec('Ta mission de vie',nd===null?'':`Nœud Nord de la Lune en ${S[nd][0]}`,nd===null?'<p class="soft">Entre ta date de naissance dans <a href="#signe">Mon thème</a> pour lire cette partie.</p>':`<p><b>${NOD[nd][0]}.</b> ${NOD[nd][1]}</p>${lp}`)
+  +sec('Tes métiers',mc===null?`Selon ton Soleil en ${S[so][0]}`:`Selon ton Milieu du Ciel en ${S[mc][0]}`,`<p>${MET[mc??so][0]}</p>${jobs(MET[mc??so][1])}${mc!==null&&mc!==so?`<p style="margin-top:18px">Ton Soleil en ${S[so][0]} ajoute ces pistes :</p>${jobs(MET[so][1].filter(x=>!MET[mc][1].includes(x)))}`:''}<p class="soft" style="margin-top:16px">Ce sont des pistes tirées de la tradition astrologique, pas une obligation. Pour choisir, pars de tes goûts, de tes compétences et des débouchés près de chez toi.</p>`)}
  // numérologie
  if(!B){$('who').innerHTML='Entre d\'abord ta date de naissance dans <a href="#signe">Mon thème</a>.';$('balls').innerHTML=''}
  else{const[Y,Mo,D]=st.bdate.split('-').map(Number),sum=n=>[...String(n)].reduce((a,c)=>a+ +c,0),yr=red(sum(D)+sum(Mo)+sum(now.getFullYear())),mo=red(yr+now.getMonth()+1);
@@ -291,7 +373,7 @@ for(const i of NF)$(i).addEventListener('input',names);
 $('test').addEventListener('click',()=>{set({test:!st.test});gate()});
 addEventListener('hashchange',route);
 $('copy').addEventListener('click',async()=>{const r=read(st.s,day());let t='Horoscope copié';
- try{await navigator.clipboard.writeText(`${S[st.s][0]}, ${$('date').textContent}\n${r.gen}\n${r.cats.map(c=>`${c[0]} : ${c[3]}`).join('\n')}`)}catch(e){t='Copie impossible ici'}
+ try{await navigator.clipboard.writeText(`${S[st.s][0]}, ${$('date').textContent}\n${r.gen}\nConseil : ${r.tip}\n${r.cats.map(c=>`${c[0]} : ${c[3]}`).join('\n')}`)}catch(e){t='Copie impossible ici'}
  $('copy').textContent=t;setTimeout(()=>$('copy').textContent='Copier mon horoscope',2000)});
 window.claude?.hot?.snapshot(()=>({...st,names:NF.map(i=>$(i).value)}));
 const start=d=>{if(d&&'s' in d){const{names:v,...o}=d;Object.assign(st,o);v?.forEach((x,i)=>$(NF[i]).value=x)}draw();names();gate()};
