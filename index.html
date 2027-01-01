@@ -271,27 +271,28 @@ async function session(){
  const k=encodeURIComponent(CFG.apiKey),rt=store.get('horoscope-appareil');let res;
  if(rt)res=await fetch('https://securetoken.googleapis.com/v1/token?key='+k,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)});
  if(!rt||res.status===400)res=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
- if(!res.ok)throw new Error('compte');
- const d=await res.json();ses={uid:d.user_id||d.localId,tok:d.id_token||d.idToken,end:Date.now()+50*6e4};
+ const d=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(`Identification du téléphone refusée (étape 1, ${d.error?.message||res.status}).`);
+ ses={uid:d.user_id||d.localId,tok:d.id_token||d.idToken,end:Date.now()+50*6e4};
  store.set('horoscope-appareil',d.refresh_token||d.refreshToken);return ses}
-async function fire(path,body){
+async function fire(path,body,step){
  const s=await session(),res=await fetch(FIRE+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+s.tok,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
  if(res.status===404&&!body)return null;
- if(!res.ok)throw new Error('serveur');return res.json()}
+ if(!res.ok)throw new Error(`Accès refusé par le serveur (étape ${step}, erreur ${res.status}).`);return res.json()}
 const WHY={inconnu:"Ce code n'existe pas. Vérifie chaque caractère.",expire:'Cet abonnement est terminé. Renouvelle-le pour continuer.',suspendu:'Cet abonnement est suspendu. Contacte-nous.',appareils:"Ce code est déjà utilisé sur trop d'appareils. Contacte-nous."};
 async function check(code){
  code=code.toUpperCase().replace(/[^0-9A-Z]/g,'');
  if(!/^[0-9A-F]{12}$/.test(code))return{reason:'inconnu'};
- const s=await session(),raw=await fire(`${ROOT}/codes/${code}`);if(!raw)return{reason:'inconnu'};
+ const s=await session(),raw=await fire(`${ROOT}/codes/${code}`,null,2);if(!raw)return{reason:'inconnu'};
  const c=doc(raw);
  if(c.suspended)return{reason:'suspendu'};
  if(c.expires&&new Date(c.expires)<=new Date())return{reason:'expire'};
  const mine=put('appareils/'+s.uid,{code});
  if(!c.devices.includes(s.uid)){
   if(c.devices.length>=c.maxDevices)return{reason:'appareils'};
-  await fire(ROOT+':commit',{writes:[change('codes/'+code,{devices:[...c.devices,s.uid]},{updateTime:c._t}),mine]})}
- else if(PRO?.code!==code)await fire(ROOT+':commit',{writes:[mine]});
- const content=await fire(ROOT+'/premium/contenu');if(!content)throw new Error('contenu');
+  await fire(ROOT+':commit',{writes:[change('codes/'+code,{devices:[...c.devices,s.uid]},{updateTime:c._t}),mine]},3)}
+ else if(PRO?.code!==code)await fire(ROOT+':commit',{writes:[mine]},3);
+ const content=await fire(ROOT+'/premium/contenu',null,4);if(!content)throw new Error("Ton code est bon, mais le contenu Premium n'est pas encore en ligne (étape 5).");
  return{ok:true,pro:{code,expires:c.expires,content:JSON.parse(doc(content).json)}}}
 async function activate(code){
  const d=await check(code);PRO=d.ok?d.pro:null;store.set('horoscope-pro',PRO&&JSON.stringify(PRO));gate();return d}
@@ -407,7 +408,7 @@ $('cb').addEventListener('change',e=>set({b:+e.target.value}));
 for(const i of NF)$(i).addEventListener('input',names);
 $('pro-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button'),c=$('pro-code').value.trim();if(!c)return;
  b.disabled=true;$('pro-msg').textContent='Vérification…';
- try{const d=await activate(c);$('pro-msg').textContent=d.ok?'':WHY[d.reason]||'Code refusé.'}catch(x){$('pro-msg').textContent=x instanceof TypeError?'Connexion impossible. Vérifie ton internet et réessaie.':'Le service ne répond pas correctement. Réessaie plus tard ou contacte-nous.'}
+ try{const d=await activate(c);$('pro-msg').textContent=d.ok?'':WHY[d.reason]||'Code refusé.'}catch(x){$('pro-msg').textContent=x instanceof TypeError?'Connexion impossible. Vérifie ton internet et réessaie.':x.message}
  b.disabled=false});
 addEventListener('hashchange',route);
 $('copy').addEventListener('click',async()=>{const r=read(st.s,day());let t='Horoscope copié';
