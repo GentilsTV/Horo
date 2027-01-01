@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Horoscope</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Espace d'administration en français pour gérer les abonnements d'une application d'horoscope : ajouter un abonné, renouveler, suspendre, suivre les paiements et les dates de fin. Cartes claires sur fond rosé, bandeau prune. Sans base de données reliée, la page montre des abonnés d'exemple. Aussi : gestion de clients, tableau de bord, codes d'accès.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Outfit:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fff4f6;--card:#fff;--ink:#35102c;--soft:#7a4a6c;--line:#eccbd9;--top:#2b0b25;--hot:#c2255c;--ok:#0b6b57;--warn:#8a4b00;--t:'Yeseva One',Georgia,serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:var(--t);font-weight:400;line-height:1.1;margin:0}h3{margin:0;font-size:18px}p{margin:0}
+.in{max-width:960px;margin:auto;padding-inline:16px}
+button,input,select,.btn{font:inherit;color:inherit;min-height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 14px}
+input,select{width:100%}label{display:block;font-size:14px;color:var(--soft)}
+button,.btn{cursor:pointer;font-weight:500;display:inline-flex;align-items:center;text-decoration:none}
+.main{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:700}
+.soft{color:var(--soft)}:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--top);color:#fff4f6;padding:20px 0 24px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:28px}
+header button{background:transparent;border-color:#7a4a6c}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}#stats b{display:block;font:400 34px/1.1 var(--t);color:#ff8fa3}#stats span{font-size:14px;color:#e3bcd6}
+@media(min-width:640px){#stats{grid-template-columns:repeat(4,1fr)}}
+#demo{background:#ffe08a;padding:12px 0}
+</style>
+<header><div class="in"><div class="bar"><h1>Admin Horoscope</h1><button id="out" hidden>Quitter</button></div><div id="stats" hidden></div></div></header>
+<div id="demo" hidden><div class="in"><b>Exemple.</b> Ces abonnés sont inventés et rien n'est enregistré. Ajoute apiKey et projectId dans ce fichier pour relier ta vraie base.</div></div>
+
+<style>#login{max-width:420px;padding-block:32px}#login form{display:grid;gap:14px;margin-top:18px}.err{color:#a3123f;font-weight:500}</style>
+<main id="login" class="in" hidden><h2>Connexion</h2><form id="lf"><label>Adresse e-mail<input id="mail" type="email" autocomplete="username" required></label><label>Mot de passe<input id="pass" type="password" autocomplete="current-password" required></label><button class="main">Se connecter</button><p id="lerr" class="err" aria-live="polite"></p></form></main>
+
+<style>
+#app{padding-block:20px 60px}
+.tools{display:grid;gap:10px;margin-bottom:16px}@media(min-width:640px){.tools{grid-template-columns:auto 1fr 200px}}
+.tools .main{justify-content:center}
+#list{display:grid;gap:12px}@media(min-width:760px){#list{grid-template-columns:1fr 1fr}}
+.sub{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.sub .bar{align-items:start}.tag{flex:none;font-weight:700;font-size:14px;border-radius:10px;padding:3px 10px;background:#d9f3ea;color:var(--ok)}
+.tag.soon{background:#ffe8b8;color:var(--warn)}.tag.off{background:#f3dfe7;color:#8a1f45}
+.code{font:700 19px/1.3 ui-monospace,Menlo,Consolas,monospace;margin:10px 0 2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acts button,.acts a{min-height:44px;font-size:15px}
+#pays{margin-top:10px}.pay{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:480px;margin:auto;background:var(--top);color:#fff;border-radius:14px;padding:14px 16px}
+</style>
+<main id="app" class="in" hidden>
+ <div class="tools"><button class="main" id="add">Nouvel abonné</button><input id="q" type="search" placeholder="Nom, téléphone ou code" aria-label="Chercher"><select id="flt" aria-label="Filtrer"><option value="">Tous</option><option value="ok">Actifs</option><option value="soon">Finissent sous 7 jours</option><option value="end">Terminés</option><option value="stop">Suspendus</option></select></div>
+ <div id="seed" class="sub" style="margin-bottom:16px;background:#ffe08a" hidden><h3>Dernière étape : ajoute le contenu Premium</h3><p style="margin:6px 0 12px">Choisis le fichier contenu-premium.json du dossier installation. Sans lui, les codes ne marchent pas.</p><input id="file" type="file" accept=".json,application/json" aria-label="Fichier contenu-premium.json" style="padding:10px"></div>
+ <div id="list"></div>
+ <h2 style="margin-top:36px;font-size:24px">Derniers paiements</h2><div id="pays"></div>
+</main>
+<div id="msg" role="status" hidden></div>
+
+<style>
+dialog{border:0;border-radius:22px;padding:22px;width:min(440px,calc(100vw - 32px));color:var(--ink);background:#fff}dialog::backdrop{background:#2b0b25b8}
+dialog form{display:grid;gap:14px}.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style>
+<dialog id="dlg"><form id="df"><h2 id="dt" style="font-size:24px"></h2>
+ <div id="who" style="display:grid;gap:14px"><label>Nom du client<input id="f-name" maxlength="80" autocomplete="off"></label><label>Téléphone avec indicatif<input id="f-phone" type="tel" maxlength="30" autocomplete="off" placeholder="2250700000000"></label></div>
+ <label>Durée<select id="f-months"><option value="1">1 mois</option><option value="3">3 mois</option><option value="6">6 mois</option><option value="12">1 an</option><option value="0">Sans date de fin</option></select></label>
+ <div class="two"><label>Montant reçu (F CFA)<input id="f-amount" type="number" min="0" step="1" inputmode="numeric" required></label><label>Payé par<select id="f-method"><option>Wave</option><option>Orange Money</option><option>MTN MoMo</option><option>Moov Money</option><option>Espèces</option><option>Autre</option></select></label></div>
+ <p id="derr" class="err" aria-live="polite"></p><div class="row"><button type="button" data-close>Annuler</button><button class="main" id="dok">Enregistrer</button></div></form></dialog>
+<dialog id="ask"><h2 style="font-size:24px">Supprimer cet abonné ?</h2><p id="askt" style="margin:12px 0 18px"></p><div class="row"><button type="button" data-close>Annuler</button><button class="main" id="yes">Supprimer</button></div></dialog>
+
+<script>
+window.HOROSCOPE = {
+  apiKey: 'AIzaSyDklFrkVCo_mojxXJWs8XxYxiclYPFk93A',
+  projectId: 'horo-801b8'
+};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),CFG=window.HOROSCOPE||{},DEMO=!(CFG.apiKey&&CFG.projectId),DAY=864e5;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fd=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}),money=n=>Number(n).toLocaleString('fr-FR')+' F';
+const code=c=>c.replace(/(.{4})(?=.)/g,'$1-');
+let subs=[],pays=[],tok=null,cur=null;
+
+// --- Firebase par son API web, sans bibliothèque à charger
+const ROOT=`projects/${CFG.projectId}/databases/(default)/documents`,FIRE='https://firestore.googleapis.com/v1/';
+const enc=v=>v===null||v===undefined?{nullValue:null}:v instanceof Date?{timestampValue:v.toISOString()}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):Array.isArray(v)?{arrayValue:{values:v.map(enc)}}:{stringValue:String(v)};
+const fields=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,enc(v)]));
+const dec=v=>'integerValue'in v?+v.integerValue:'doubleValue'in v?v.doubleValue:'booleanValue'in v?v.booleanValue:'timestampValue'in v?v.timestampValue:'arrayValue'in v?(v.arrayValue.values||[]).map(dec):'stringValue'in v?v.stringValue:null;
+const doc=d=>({id:d.name.split('/').pop(),_t:d.updateTime,...Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,dec(v)]))});
+const put=(path,o,pre)=>({update:{name:`${ROOT}/${path}`,fields:fields(o)},...(pre?{currentDocument:pre}:{})});
+const change=(path,o,pre)=>({...put(path,o,pre||{exists:true}),updateMask:{fieldPaths:Object.keys(o)}});
+const keep=t=>{tok=t;try{t?sessionStorage.setItem('adm',JSON.stringify(t)):sessionStorage.removeItem('adm')}catch(e){}};
+const KEY=encodeURIComponent(CFG.apiKey||'');
+async function login(email,password){
+ const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})}),d=await r.json().catch(()=>({}));
+ if(!r.ok){const m=d.error?.message||'';throw new Error(/TOO_MANY/.test(m)?"Trop d'essais. Attends quelques minutes.":/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)?'Adresse ou mot de passe incorrect.':/API key|API_KEY/i.test(m)?'La clé apiKey est refusée.':/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED|CONFIGURATION_NOT_FOUND/.test(m)?'Active la connexion par e-mail dans Firebase Authentication.':'Connexion refusée. '+m)}
+ keep({a:d.idToken,r:d.refreshToken,u:d.localId})}
+async function renewToken(){
+ const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(tok.r)});
+ if(!r.ok)throw new Error();const d=await r.json();keep({a:d.id_token,r:d.refresh_token,u:d.user_id})}
+async function api(path,body,again=true){
+ const r=await fetch(FIRE+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+tok?.a,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+ if(r.status===401){if(again&&tok?.r){try{await renewToken()}catch(e){if(e instanceof TypeError)throw e;leave();throw new Error('Session terminée. Reconnecte-toi.')}return api(path,body,false)}leave();throw new Error('Session terminée. Reconnecte-toi.')}
+ if(r.status===404&&!body)return null;
+ if(!r.ok)throw new Error(r.status===403?'Firebase refuse cette action. Vérifie les règles et ton accès admin.':r.status===429?'Le quota gratuit du jour est atteint.':r.status===409||r.status===400?'Les données ont changé entre-temps. Réessaie.':'Firebase ne répond pas correctement.');
+ return r.json()}
+const commit=w=>api(ROOT+':commit',{writes:w});
+async function all(c){let o=[],t='';do{const d=await api(`${ROOT}/${c}?pageSize=300${t&&'&pageToken='+encodeURIComponent(t)}`);o=o.concat((d?.documents||[]).map(doc));t=d?.nextPageToken||''}while(t);return o}
+const gone=c=>({delete:`${ROOT}/${c}`});
+const newId=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+// ajoute des mois en restant dans le bon mois (31 janvier + 1 mois = fin février)
+function later(from,m){const d=new Date(from),j=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+m);d.setDate(Math.min(j,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d}
+const payment=(id,name,b)=>put('paiements/'+newId(10),{subscription_id:id,name,amount:b.p_amount,method:b.p_method,months:b.p_months,paid_at:new Date()},{exists:false});
+
+// --- Exemple en mémoire, quand aucune base n'est reliée
+const plus=(d,m)=>later(d,m).toISOString();
+const rc=()=>Array.from({length:12},()=>'0123456789ABCDEF'[Math.random()*16|0]).join('');
+const mock={
+ load(){const n=Date.now(),mk=(i,name,phone,d,x)=>({id:'d'+i,code:rc(),name,phone,expires_at:d===null?null:new Date(n+d*DAY).toISOString(),suspended:false,devices:['a'],max_devices:3,created_at:new Date(n-i*9*DAY).toISOString(),...x});
+  subs=[mk(1,'Awa Exemple','',24),mk(2,'Koffi Exemple','',4),mk(3,'Mariam Exemple','',-3),mk(4,'Yao Exemple','',80,{suspended:true}),mk(5,'Fatou Exemple','',null)];
+  pays=subs.map((s,i)=>({id:'p'+i,subscription_id:s.id,amount:[1000,1000,1000,2500,15000][i],method:['Wave','Orange Money','MTN MoMo','Espèces','Wave'][i],months:[1,1,1,3,0][i],paid_at:s.created_at}))},
+ create(b){const s={id:'d'+Math.random(),code:rc(),name:b.p_name,phone:b.p_phone,expires_at:b.p_months?plus(Date.now(),b.p_months):null,suspended:false,devices:[],max_devices:3,created_at:new Date().toISOString()};subs.unshift(s);mock.pay(s.id,b);return s},
+ renew(b){const s=subs.find(x=>x.id===b.p_id);s.suspended=false;s.expires_at=b.p_months&&s.expires_at?plus(Math.max(Date.now(),+new Date(s.expires_at)),b.p_months):null;mock.pay(s.id,b);return s},
+ pay(id,b){pays.unshift({id:'p'+Math.random(),subscription_id:id,amount:b.p_amount,method:b.p_method,months:b.p_months,paid_at:new Date().toISOString()})}};
+
+const db={
+ async load(){if(DEMO){if(!subs.length)mock.load();return}
+  const[k,c,p]=await Promise.all([all('codes'),all('clients'),all('paiements')]),by=Object.fromEntries(c.map(x=>[x.id,x]));
+  subs=k.map(x=>({id:x.id,code:x.id,_t:x._t,name:by[x.id]?.name||'Sans nom',phone:by[x.id]?.phone||'',created_at:by[x.id]?.created_at||'',expires_at:x.expires,suspended:x.suspended,devices:x.devices||[],max_devices:x.maxDevices})).sort((a,b)=>b.created_at.localeCompare(a.created_at));
+  pays=p.sort((a,b)=>b.paid_at.localeCompare(a.paid_at))},
+ async create(b){if(DEMO)return mock.create(b);
+  const code=newId(6),n=new Date();
+  await commit([put('codes/'+code,{expires:b.p_months?later(n,b.p_months):null,suspended:false,devices:[],maxDevices:3},{exists:false}),put('clients/'+code,{name:b.p_name,phone:b.p_phone,created_at:n},{exists:false}),payment(code,b.p_name,b)]);return{code}},
+ async renew(b){if(DEMO)return mock.renew(b);
+  const s=subs.find(x=>x.id===b.p_id),end=b.p_months&&s.expires_at?later(Math.max(Date.now(),+new Date(s.expires_at)),b.p_months):null;
+  await commit([change('codes/'+s.id,{expires:end,suspended:false},{updateTime:s._t}),payment(s.id,s.name,b)]);return s},
+ async patch(id,b){if(DEMO){Object.assign(subs.find(s=>s.id===id),b);return}await commit([change('codes/'+id,b)])},
+ async del(id){if(DEMO){subs=subs.filter(s=>s.id!==id);return}await commit([gone('codes/'+id),gone('clients/'+id)])}};
+
+// --- Affichage
+const state=s=>{if(s.suspended)return'stop';if(!s.expires_at)return'ok';const l=new Date(s.expires_at)-Date.now();return l<=0?'end':l<=7*DAY?'soon':'ok'};
+const TAG={ok:['Actif',''],soon:['Finit bientôt','soon'],end:['Terminé','off'],stop:['Suspendu','off']};
+const text=s=>`Bonjour ${s.name}, ton abonnement Horoscope Premium est actif ${s.expires_at?"jusqu'au "+fd(s.expires_at):'sans date de fin'}.\nTon code : ${code(s.code)}\nOuvre l'application, touche Premium, entre ce code puis touche Activer.`;
+const remind=s=>`Bonjour ${s.name}, ton abonnement Horoscope Premium ${state(s)==='end'?'est terminé depuis le':'se termine le'} ${fd(s.expires_at)}. Réponds à ce message pour le renouveler.`;
+function draw(){
+ const n=k=>subs.filter(s=>state(s)===k).length,now=new Date(),inMonth=p=>{const d=new Date(p.paid_at);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()};
+ $('stats').innerHTML=[[n('ok')+n('soon'),'Abonnés actifs'],[n('soon'),'Finissent sous 7 jours'],[n('end'),'Terminés'],[money(pays.filter(inMonth).reduce((a,p)=>a+ +p.amount,0)),'Reçus ce mois-ci']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+ const q=$('q').value.trim().toLowerCase(),qc=q.replace(/[\s-]/g,''),f=$('flt').value;
+ const L=subs.filter(s=>{const k=state(s);return(!f||k===f||f==='ok'&&k==='soon')&&(!q||s.name.toLowerCase().includes(q)||qc&&(s.phone.replace(/\D/g,'').includes(qc)||s.code.toLowerCase().includes(qc)))});
+ $('list').innerHTML=L.map(s=>{const k=state(s);
+  return`<article class="sub" data-id="${esc(s.id)}"><div class="bar"><div><h3>${esc(s.name)}</h3><p class="soft">${esc(s.phone)||'Pas de téléphone'}</p></div><span class="tag ${TAG[k][1]}">${TAG[k][0]}</span></div>
+  <p class="code">${esc(code(s.code))}</p><p class="soft">${s.expires_at?(k==='end'?'Terminé le ':"Jusqu'au ")+fd(s.expires_at):'Sans date de fin'}. Appareils : ${s.devices.length} sur ${s.max_devices}.</p>
+  <div class="acts"><button data-a="renew">Renouveler</button><button data-a="copy">Copier le code</button>${k==='soon'||k==='end'?'<button data-a="remind">Copier la relance</button>':''}<button data-a="stop">${s.suspended?'Réactiver':'Suspendre'}</button>${s.devices.length?'<button data-a="dev">Libérer les appareils</button>':''}<button data-a="del">Supprimer</button></div></article>`}).join('')||`<p class="soft">${subs.length?'Aucun abonné ne correspond.':'Aucun abonné pour le moment. Touche « Nouvel abonné » après le premier paiement.'}</p>`;
+ $('pays').innerHTML=pays.slice(0,20).map(p=>`<div class="pay"><span>${esc(p.name||subs.find(s=>s.id===p.subscription_id)?.name||'Abonné supprimé')}<br><span class="soft">${fd(p.paid_at)}, ${esc(p.method)}</span></span><b>${money(p.amount)}</b></div>`).join('')||'<p class="soft">Aucun paiement enregistré.</p>';
+}
+let mt;const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,4000)};
+function leave(){keep(null);subs=[];pays=[];$('list').innerHTML=$('pays').innerHTML=$('stats').innerHTML='';for(const d of document.querySelectorAll('dialog'))d.close();$('app').hidden=$('stats').hidden=$('out').hidden=true;$('login').hidden=false}
+async function enter(){
+ if(!DEMO){if(!await api(`${ROOT}/admins/${tok.u}`)){const u=tok.u;leave();throw new Error(`Ce compte n'est pas administrateur. Son identifiant est : ${u}`)}
+  $('seed').hidden=!!await api(ROOT+'/premium/contenu')}
+ await db.load();$('login').hidden=true;$('app').hidden=$('stats').hidden=false;$('out').hidden=DEMO;$('demo').hidden=!DEMO;draw()}
+async function run(f,ok){try{await f();await db.load();draw();if(ok)say(ok)}catch(e){say(e instanceof TypeError?'Connexion impossible. Vérifie ton internet.':e.message||'Une erreur est survenue.')}}
+
+$('lf').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('lerr').textContent='';
+ try{await login($('mail').value.trim(),$('pass').value);$('pass').value='';await enter()}
+ catch(x){$('lerr').textContent=x instanceof TypeError?'Connexion impossible. Vérifie ton internet.':x.message}
+ b.disabled=false});
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+ try{let c;try{c=JSON.parse(await f.text())}catch(x){}if(!Array.isArray(c?.rites)||!c?.noms?.nombres)throw new Error('Ce fichier ne convient pas. Choisis contenu-premium.json.');
+  await commit([put('premium/contenu',{json:JSON.stringify(c)})]);$('seed').hidden=true;say('Contenu Premium ajouté.')}catch(x){say(x instanceof TypeError?'Connexion impossible.':x.message)}e.target.value=''});
+$('out').addEventListener('click',()=>leave());
+for(const i of['q','flt'])$(i).addEventListener('input',draw);
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
+function form(s){cur=s;$('dt').textContent=s?'Renouveler '+s.name:'Nouvel abonné';$('who').hidden=!!s;$('f-name').required=!s;$('df').reset();$('derr').textContent='';$('dlg').showModal()}
+$('add').addEventListener('click',()=>form(null));
+$('df').addEventListener('submit',async e=>{e.preventDefault();$('dok').disabled=true;$('derr').textContent='';
+ const b={p_months:+$('f-months').value,p_amount:+$('f-amount').value,p_method:$('f-method').value};
+ try{if(!cur&&!$('f-name').value.trim())throw new Error('Écris le nom du client.');
+  const s=cur?await db.renew({p_id:cur.id,...b}):await db.create({p_name:$('f-name').value.trim(),p_phone:$('f-phone').value.trim(),...b});
+  $('dlg').close();$('q').value='';$('flt').value='';await db.load();draw();say(cur?'Abonnement renouvelé.':`Abonné ajouté. Son code : ${code(s.code)}`)}
+ catch(x){$('derr').textContent=x instanceof TypeError?'Connexion impossible. Vérifie la liste avant de réessayer.':x.message;if(!DEMO&&tok)try{await db.load();draw()}catch(y){}}
+ $('dok').disabled=false});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const s=subs.find(x=>x.id===b.closest('.sub').dataset.id),a=b.dataset.a;
+ if(a==='renew')form(s);
+ if(a==='copy'||a==='remind')navigator.clipboard.writeText(a==='copy'?text(s):remind(s)).then(()=>say('Message copié. Colle-le où tu veux l\'envoyer.'),()=>say('Copie impossible ici. Code : '+code(s.code)));
+ if(a==='stop')run(()=>db.patch(s.id,{suspended:!s.suspended}),s.suspended?'Abonnement réactivé.':'Abonnement suspendu.');
+ if(a==='dev')run(()=>db.patch(s.id,{devices:[]}),'Appareils libérés. Le client peut réactiver son code.');
+ if(a==='del'){cur=s;$('askt').textContent=`${s.name} perdra son accès et son code ne marchera plus. Cette action est définitive. Ses paiements restent dans l'historique.`;$('ask').showModal()}});
+$('yes').addEventListener('click',()=>{const id=cur.id;$('ask').close();run(()=>db.del(id),'Abonné supprimé.')});
+
+if(DEMO)enter();
+else{try{tok=JSON.parse(sessionStorage.getItem('adm'))}catch(e){}
+ if(tok)enter().catch(()=>{if($('app').hidden)$('login').hidden=false});else $('login').hidden=false}
+}
+</script>
+</body>
+</html>
