@@ -104,7 +104,7 @@ async function api(path,body,again=true){
  const r=await fetch(FIRE+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+tok?.a,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
  if(r.status===401){if(again&&tok?.r){try{await renewToken()}catch(e){if(e instanceof TypeError)throw e;leave();throw new Error('Session terminée. Reconnecte-toi.')}return api(path,body,false)}leave();throw new Error('Session terminée. Reconnecte-toi.')}
  if(r.status===404&&!body)return null;
- if(!r.ok)throw new Error(r.status===403?'Firebase refuse cette action. Vérifie les règles et ton accès admin.':r.status===429?'Le quota gratuit du jour est atteint.':r.status===409||r.status===400?'Les données ont changé entre-temps. Réessaie.':'Firebase ne répond pas correctement.');
+ if(!r.ok)throw Object.assign(new Error(r.status===403?'Firebase refuse cette action. Vérifie les règles et ton accès admin.':r.status===429?'Le quota gratuit du jour est atteint.':r.status===409||r.status===400?'Les données ont changé entre-temps. Réessaie.':'Firebase ne répond pas correctement.'),{status:r.status});
  return r.json()}
 const commit=w=>api(ROOT+':commit',{writes:w});
 async function all(c){let o=[],t='';do{const d=await api(`${ROOT}/${c}?pageSize=300${t&&'&pageToken='+encodeURIComponent(t)}`);o=o.concat((d?.documents||[]).map(doc));t=d?.nextPageToken||''}while(t);return o}
@@ -158,7 +158,8 @@ function draw(){
 let mt;const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,4000)};
 function leave(){keep(null);subs=[];pays=[];$('list').innerHTML=$('pays').innerHTML=$('stats').innerHTML='';for(const d of document.querySelectorAll('dialog'))d.close();$('app').hidden=$('stats').hidden=$('out').hidden=true;$('login').hidden=false}
 async function enter(){
- if(!DEMO){if(!await api(`${ROOT}/admins/${tok.u}`)){const u=tok.u;leave();throw new Error(`Ce compte n'est pas administrateur. Son identifiant est : ${u}`)}
+ if(!DEMO){let ok;try{ok=await api(ROOT+'/codes?pageSize=1')}catch(e){if(e.status!==403)throw e;const u=tok.u;leave();throw new Error(`Les règles Firebase n'autorisent pas ce compte. Colle les nouvelles règles, puis touche Publier. Identifiant du compte : ${u}`)}
+  if(!ok){leave();throw new Error(`La base Firestore (default) est introuvable dans le projet ${CFG.projectId}.`)}
   const pc=await api(ROOT+'/premium/contenu');let ver=0;try{ver=JSON.parse(doc(pc).json).version||1}catch(e){}$('seed').hidden=ver>=2;$('seed').querySelector('h3').textContent=ver?'Nouveau contenu Premium à coller':'Dernière étape : ajoute le contenu Premium'}
  await db.load();$('login').hidden=true;$('app').hidden=$('stats').hidden=false;$('out').hidden=DEMO;$('demo').hidden=!DEMO;draw()}
 async function run(f,ok){try{await f();await db.load();draw();if(ok)say(ok)}catch(e){say(e instanceof TypeError?'Connexion impossible. Vérifie ton internet.':e.message||'Une erreur est survenue.')}}
