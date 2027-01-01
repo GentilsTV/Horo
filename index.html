@@ -67,7 +67,8 @@ button{cursor:pointer}select,input{width:100%;padding:0 12px}label{display:block
 <p id="mine" aria-live="polite" style="margin-bottom:16px"></p><div id="chart" class="rows"></div><a class="btn" href="#portrait" style="margin-top:20px">Lire ma personnalité</a>
 </div></main>
 <style>
-#pintro{scroll-margin-top:20px}#port section{border-top:1px solid #6b3560;padding:22px 0}#port h2{margin:0 0 6px}#port .soft{font-size:15px;margin-bottom:10px}#port p+p{margin-top:10px}#port ul{margin:10px 0 0;padding-left:20px}
+#pintro{scroll-margin-top:20px}#port section,#ndetail section{border-top:1px solid #6b3560;padding:22px 0}#port h2,#ndetail h2{margin:0 0 6px}#port .soft,#ndetail .soft{font-size:15px;margin-bottom:10px}#port p+p,#ndetail p+p,#ndetail ul+p{margin-top:10px}#port ul,#ndetail ul{margin:10px 0 0;padding-left:20px}
+#ndetail{margin-top:24px}#ndetail li{margin:6px 0}#ndetail li::marker{color:var(--hot)}#ndetail .tip{margin-top:10px}
 #port .jobs{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}#port .jobs li{background:#ffe08a;color:var(--dark);border-radius:16px;padding:6px 14px;font-weight:500}
 .tip{background:var(--lift);border-radius:20px;padding:18px;margin-bottom:22px}.tip h3{margin-bottom:4px}
 </style>
@@ -90,7 +91,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0}
 </style>
 <main data-v="noms" class="" hidden><div class="in"><a class="back" href="#accueil"><svg aria-hidden="true"><use href="#fl"/></svg>Accueil</a>
 <h1>Compatibilité des noms</h1>
-<div id="nform"><fieldset><legend>Première personne</legend><div class="two"><label>Prénom<input id="p1" maxlength="40" autocomplete="off"></label><label>Nom<input id="n1" maxlength="40" autocomplete="off"></label></div></fieldset><fieldset><legend>Seconde personne</legend><div class="two"><label>Prénom<input id="p2" maxlength="40" autocomplete="off"></label><label>Nom<input id="n2" maxlength="40" autocomplete="off"></label></div></fieldset><div aria-live="polite"><p id="nscore" class="big"></p><p id="nwhy"></p></div></div><div class="lock" data-lock="noms" hidden></div>
+<div id="nform"><fieldset><legend>Première personne</legend><div class="two"><label>Prénom<input id="p1" maxlength="40" autocomplete="off"></label><label>Nom<input id="n1" maxlength="40" autocomplete="off"></label></div></fieldset><fieldset><legend>Seconde personne</legend><div class="two"><label>Prénom<input id="p2" maxlength="40" autocomplete="off"></label><label>Nom<input id="n2" maxlength="40" autocomplete="off"></label></div></fieldset><div aria-live="polite"><p id="nscore" class="big"></p><p id="nwhy"></p></div><div id="ndetail"></div></div><div class="lock" data-lock="noms" hidden></div>
 </div></main>
 <style>
 #balls b{display:block;font:400 54px/1 var(--t);color:#a9e5d8}#balls{display:grid;grid-template-columns:1fr 1fr;gap:22px 16px;margin:20px 0}#balls:empty{display:none}#balls span{font-size:15px}
@@ -213,13 +214,26 @@ const red=n=>1+(n-1)%9;
 const nameNo=t=>red([...t].reduce((a,c)=>a+(c.charCodeAt(0)-65)%9+1,0));
 const FAM=n=>[1,5,7].includes(n)?0:[2,4,8].includes(n)?1:2;
 let PRO=null; // {code,expires,content} quand l'abonnement est valable
+const me=t=>t.replace(/\bt'/g,"s'").replace(/\bte /g,'se ').replace(/\bta vie/g,'sa vie').replace(/\btes choix/g,'ses choix').replace(/\baux tiens/g,'aux siens').replace(/pour toi/g,'pour soi').replace(/ce que tu fais/g,'ses actes').replace(/\blibre de/g,'garder la maîtrise de').replace(/^être garder/,'garder');
 function names(){
  if(!PRO)return;const N=PRO.content.noms;
  const v=NF.map(i=>clean($(i).value));
+ $('ndetail').innerHTML='';
  if(v.some(x=>!x)){$('nscore').textContent='';$('nwhy').textContent='Écris les deux prénoms et les deux noms pour voir le résultat.';return}
  const A=v[0]+v[1],B=v[2]+v[3],a=nameNo(A),b=nameNo(B),sa=new Set(A),sb=new Set(B),c=[...sa].filter(x=>sb.has(x));
  $('nscore').textContent=`${a} et ${b}`;
- $('nwhy').textContent=`${$('p1').value.trim()} porte le ${a} (${N.nombres[a]}), ${$('p2').value.trim()} le ${b} (${N.nombres[b]}). `+(a===b?N.meme:FAM(a)===FAM(b)?N.famille:N.different)+(c.length?` Lettres en commun : ${c.sort().join(', ')}.`:' Aucune lettre en commun.');
+ $('nwhy').textContent=`${$('p1').value.trim()} porte le ${a} (${N.nombres[a]}), ${$('p2').value.trim()} le ${b} (${N.nombres[b]}). `+(a===b?N.meme:FAM(a)===FAM(b)?N.famille:N.different)+(N.detail?'':c.length?` Lettres en commun : ${c.sort().join(', ')}.`:' Aucune lettre en commun.');
+ if(!N.detail)return;
+ // détail : nombre d'expression (tout le nom) et désir profond (voyelles)
+ const X=N.detail,pa=X.profils[a],pb=X.profils[b],na=esc($('p1').value.trim()),nb=esc($('p2').value.trim()),d=X.duos[[FAM(a),FAM(b)].sort().join('')];
+ const vo=t=>{const q=t.replace(/[^AEIOUY]/g,'');return q&&nameNo(q)},va=vo(A),vb=vo(B),I=PRO.content.portrait.intime,et=l=>l.slice(0,-1).join(', ')+' et '+l[l.length-1];
+ const sec=(t,b)=>`<section><h2>${t}</h2>${b}</section>`,ul=l=>`<ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`,de=t=>/^[aeiouyéèêh]/i.test(t)?"d'"+t:'de '+t;
+ $('ndetail').innerHTML=sec('Qui est chacun',`<p><b>${na}</b> ${pa[0]}. Ses forces : ${et(pa[1])}.</p><p><b>${nb}</b> ${pb[0]}. Ses forces : ${et(pb[1])}.</p>`)
+ +sec('Ce que vous avez en commun',`${a===b?`<p>${X.pareil}</p>`:''}<p>${d[0]}</p>${va&&vb&&(va===vb||FAM(va)===FAM(vb))?`<p>${X.coeurPareil}</p>`:''}<p class="soft">${c.length?`Lettres en commun : ${c.sort().join(', ')}.`:'Aucune lettre en commun.'}</p>`)
+ +sec('Vos différences',`<p>${d[1]}</p>${a===b?'':`<p><b>${na}</b> a besoin ${de(pa[2])}.</p><p><b>${nb}</b> a besoin ${de(pb[2])}.</p>`}${va&&vb&&FAM(va)!==FAM(vb)?`<p>${X.coeurAutre} : ${na} veut surtout ${me(I[va])}, et ${nb} ${me(I[vb])}.</p>`:''}`)
+ +sec('Ce que vous pouvez entreprendre ensemble',`${ul(d[2])}<p><b>Les rôles :</b> ${na} ${pa[3]}. ${nb} ${a===b?'fait de même : partagez-vous les tâches dès le départ':pb[3]}.</p>`)
+ +sec("Ce qu'il vaut mieux éviter",ul(d[3]))
+ +sec('Conseil pour vous deux',`<div class="tip"><p>${d[4]}</p></div><p><b>Pour ${na} :</b> ${pa[4]}</p>${a===b?'':`<p><b>Pour ${nb} :</b> ${pb[4]}</p>`}<p class="soft" style="margin-top:16px">${X.note}</p>`);
 }
 let st={s:9,d:0,bdate:'',btime:'',city:'',prenom:'',nom:'',signe:null,a:0,b:4};
 const now=new Date();
