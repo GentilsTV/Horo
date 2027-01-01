@@ -110,8 +110,9 @@ details{border-top:1px solid #6b3560}summary{min-height:56px;padding:14px 0;curs
 </div></main>
 <main data-v="premium" class="" hidden><div class="in"><a class="back" href="#accueil"><svg aria-hidden="true"><use href="#fl"/></svg>Accueil</a>
 <h1>Premium</h1>
-<div class="lock" style="margin:0 0 20px"><h3>Ce que Premium ouvre</h3><ul style="padding-left:20px;margin:0"><li>La compatibilité des noms</li><li>Les six rituels de magie blanche</li></ul><p style="margin-top:14px"><b>Bientôt disponible.</b> Le paiement n'est pas encore ouvert.</p></div>
-<button id="test" hidden style="padding:0 22px"></button>
+<div class="lock" id="pro-off" style="margin:0 0 20px"><h3>Ce que Premium ouvre</h3><ul style="padding-left:20px;margin:0"><li>La compatibilité des noms</li><li>Les six rituels de magie blanche</li></ul><p id="pro-price" style="margin-top:14px;font-weight:700" hidden></p><p id="pro-soon" style="margin-top:14px"><b>Bientôt disponible.</b></p>
+<form id="pro-form" hidden style="margin-top:22px"><label for="pro-code" style="color:var(--dark)">J'ai déjà un code</label><input id="pro-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="XXXX-XXXX-XXXX" style="background:#fff4f6;color:var(--dark)"><button style="margin-top:10px;padding:0 22px;border-radius:24px;background:var(--dark);color:var(--ink);font-weight:700">Activer</button><p id="pro-msg" aria-live="polite" style="margin-top:10px"></p></form></div>
+<div id="pro-on" hidden><div class="tip"><h3>Premium actif</h3><p id="pro-info"></p></div></div>
 </div></main>
 <style>
 nav{position:fixed;inset:auto 0 0;background:#1d0618;display:grid;grid-template-columns:repeat(4,1fr);padding:6px max(4px,calc(50vw - 300px)) calc(6px + env(safe-area-inset-bottom,0px))}
@@ -120,6 +121,14 @@ footer{padding:0 max(5vw,16px);font-size:13px;color:var(--soft)}
 </style>
 <footer><div class="in">Les positions des astres sont calculées. Leur interprétation suit la tradition astrologique, que la science n'a pas confirmée. Aucun résultat n'est garanti, et rien ici ne remplace un conseil médical, financier ou juridique.</div></footer>
 <nav aria-label="Menu principal"><a href="#accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 11h3v11h5v-7h4v7h5V11h3z"/></svg>Accueil</a><a href="#horoscope"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></svg>Horoscope</a><a href="#chance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 15V9l-2 1V8l3-2h1v11z"/></svg>Chance</a><a href="#premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7l5 4 5-8 5 8 5-4-2 13H4z"/></svg>Premium</a></nav>
+<script>
+// Réglages : écris ton prix entre les apostrophes.
+window.HOROSCOPE = {
+  apiKey: 'AIzaSyDklFrkVCo_mojxXJWs8XxYxiclYPFk93A',
+  projectId: 'horo-801b8',
+  prix: ''  // par exemple 1 000 F CFA par mois
+};
+</script>
 <script>
 {
 const $=i=>document.getElementById(i), T='\uFE0E';
@@ -236,29 +245,24 @@ const MET=[
 const LIFE={1:"ouvrir la voie et devenir indépendant",2:"rapprocher les gens et coopérer",3:"t'exprimer et répandre la joie",4:"construire des bases solides",5:"explorer et vivre libre",6:"prendre soin et créer l'harmonie",7:"chercher la vérité et approfondir",8:"réaliser de grands projets avec justesse",9:"donner et servir plus large que toi",11:"inspirer les autres par ton intuition",22:"bâtir quelque chose d'utile à beaucoup",33:"guider avec bonté"};
 const NAT={Soleil:'ton identité et ta volonté',Lune:'tes émotions',Mercure:'ta façon de penser et de parler','Vénus':'tes affections',Mars:'ton énergie',Ascendant:'ton image et ton élan'};
 const TRA={conjonction:"met fortement l'accent sur",sextile:'soutient en douceur',carré:'met sous tension',trigone:'favorise',opposition:'pousse à équilibrer'};
-const RITES=[
-["Attirer la chance","1 feuille de laurier, 1 stylo, 1 petit tissu vert",["Écris un mot sur la feuille : ce que tu veux attirer.","Tiens-la entre tes mains et imagine la journée où cela arrive.","Plie-la dans le tissu et garde-la sept jours dans ton sac.","Le septième jour, rends-la à la terre en disant merci."]],
-["S'ouvrir à l'amour","1 bougie rose, 1 feuille de papier, quelques pétales",["Allume la bougie sur un support stable.","Écris trois qualités que tu offres et trois que tu espères trouver.","Lis-les à voix haute, puis pose les pétales sur la feuille.","Éteins la bougie et range la feuille près de ton lit."]],
-["Purifier la maison","1 bol d'eau, 1 poignée de gros sel, 1 chiffon",["Ouvre les fenêtres quelques minutes.","Verse le sel dans l'eau en pensant à ce que tu laisses partir.","Passe le chiffon humide sur le seuil de la porte d'entrée.","Jette l'eau dans l'évier et referme les fenêtres."]],
-["Se protéger","1 ruban blanc, 1 brin de romarin",["Assieds-toi au calme et respire lentement cinq fois.","Noue le ruban autour du romarin avec trois nœuds.","À chaque nœud, nomme une chose qui te rend fort.","Accroche le brin près de ta porte et change-le quand il est sec."]],
-["Attirer l'abondance","1 pièce de monnaie, 1 pot de terre, quelques graines de basilic",["Pose la pièce au fond du pot et couvre-la de terre.","Sème les graines en formulant un objectif précis.","Arrose quand la terre est sèche.","À chaque arrosage, fais aussi un petit pas concret vers ton objectif."]],
-["Lâcher prise à la lune décroissante","1 papier, 1 crayon, 1 bol d'eau",["Écris au crayon ce que tu veux laisser derrière toi.","Trempe le papier dans l'eau jusqu'à ce qu'il se ramollisse.","Déchire-le doucement en petits morceaux.","Jette-le, puis lave-toi les mains à l'eau fraîche."]]
-];
-const NUM={1:'initiative',2:'douceur',3:'joie',4:'stabilité',5:'liberté',6:'affection',7:'réflexion',8:'ambition',9:'générosité'};
+// Seul le premier rituel est gratuit. Les autres arrivent du serveur après vérification de l'abonnement.
+const RITES=[["Attirer la chance", "1 feuille de laurier, 1 stylo, 1 petit tissu vert", ["Écris un mot sur la feuille : ce que tu veux attirer.", "Tiens-la entre tes mains et imagine la journée où cela arrive.", "Plie-la dans le tissu et garde-la sept jours dans ton sac.", "Le septième jour, rends-la à la terre en disant merci."]]];
 const NF=['p1','n1','p2','n2'];
 const clean=t=>t.normalize('NFD').replace(/œ/gi,'oe').replace(/æ/gi,'ae').toUpperCase().replace(/[^A-Z]/g,'');
 // numérologie : A=1 … I=9, J=1…, puis réduction à un seul chiffre
 const red=n=>1+(n-1)%9;
 const nameNo=t=>red([...t].reduce((a,c)=>a+(c.charCodeAt(0)-65)%9+1,0));
 const FAM=n=>[1,5,7].includes(n)?0:[2,4,8].includes(n)?1:2;
+let PRO=null; // {code,expires,content} quand l'abonnement est valable
 function names(){
+ if(!PRO)return;const N=PRO.content.noms;
  const v=NF.map(i=>clean($(i).value));
  if(v.some(x=>!x)){$('nscore').textContent='';$('nwhy').textContent='Écris les deux prénoms et les deux noms pour voir le résultat.';return}
  const A=v[0]+v[1],B=v[2]+v[3],a=nameNo(A),b=nameNo(B),sa=new Set(A),sb=new Set(B),c=[...sa].filter(x=>sb.has(x));
  $('nscore').textContent=`${a} et ${b}`;
- $('nwhy').textContent=`${$('p1').value.trim()} porte le ${a} (${NUM[a]}), ${$('p2').value.trim()} le ${b} (${NUM[b]}). `+(a===b?'Même nombre : la numérologie y voit deux personnes qui avancent au même rythme.':FAM(a)===FAM(b)?'Ces nombres sont de la même famille : la numérologie y voit un accord naturel.':"Ces nombres sont de familles différentes : la numérologie y voit un lien qui demande de s'ajuster.")+(c.length?` Lettres en commun : ${c.sort().join(', ')}.`:' Aucune lettre en commun.');
+ $('nwhy').textContent=`${$('p1').value.trim()} porte le ${a} (${N.nombres[a]}), ${$('p2').value.trim()} le ${b} (${N.nombres[b]}). `+(a===b?N.meme:FAM(a)===FAM(b)?N.famille:N.different)+(c.length?` Lettres en commun : ${c.sort().join(', ')}.`:' Aucune lettre en commun.');
 }
-let st={test:false,s:9,d:0,bdate:'',btime:'',city:'',a:0,b:4};
+let st={s:9,d:0,bdate:'',btime:'',city:'',a:0,b:4};
 const now=new Date();
 const sgn=l=>Math.floor(mod(l)/30);
 const deg=l=>{let m=Math.floor(mod(l)*60+1e-6);return`${S[Math.floor(m/1800)][0]} ${Math.floor(m%1800/60)}°${String(m%60).padStart(2,'0')}`};
@@ -288,19 +292,68 @@ $('signs').innerHTML=S.map((x,i)=>`<button data-s="${i}" aria-label="${x[0]}"><b
 $('days').innerHTML=[['Hier',-1],["Aujourd'hui",0],['Demain',1]].map(([t,d])=>`<button data-d="${d}">${t}</button>`).join('');
 
 // Sections payantes : ajoute ou retire un nom pour changer l'offre.
-// Ouvre index.html?test=1 pour voir le bouton de test.
-const TEST=new URLSearchParams(location.search).has('test');
 const PREMIUM=['noms','magie'];
 const LOCK={noms:['Section Premium','Découvre le nombre de chaque nom en numérologie, leur accord et les lettres en commun.'],magie:['5 autres rituels','Amour, purification, protection, abondance et lâcher-prise, avec le matériel et les étapes.']};
 const VIEWS=['accueil','horoscope','portrait','signe','signes','noms','chance','magie','lune','premium'];
+const CFG=window.HOROSCOPE||{};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+// --- Firebase par son API web, sans bibliothèque à charger
+const ROOT=`projects/${CFG.projectId}/databases/(default)/documents`,FIRE='https://firestore.googleapis.com/v1/';
+const enc=v=>v===null||v===undefined?{nullValue:null}:v instanceof Date?{timestampValue:v.toISOString()}:typeof v==='boolean'?{booleanValue:v}:typeof v==='number'?(Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v}):Array.isArray(v)?{arrayValue:{values:v.map(enc)}}:{stringValue:String(v)};
+const fields=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,enc(v)]));
+const dec=v=>'integerValue'in v?+v.integerValue:'doubleValue'in v?v.doubleValue:'booleanValue'in v?v.booleanValue:'timestampValue'in v?v.timestampValue:'arrayValue'in v?(v.arrayValue.values||[]).map(dec):'stringValue'in v?v.stringValue:null;
+const doc=d=>({id:d.name.split('/').pop(),_t:d.updateTime,...Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,dec(v)]))});
+const put=(path,o,pre)=>({update:{name:`${ROOT}/${path}`,fields:fields(o)},...(pre?{currentDocument:pre}:{})});
+const change=(path,o,pre)=>({...put(path,o,pre||{exists:true}),updateMask:{fieldPaths:Object.keys(o)}});
+// Chaque appareil reçoit une identité anonyme, conservée sur le téléphone.
+let ses=null;
+async function session(){
+ if(ses&&ses.end>Date.now())return ses;
+ const k=encodeURIComponent(CFG.apiKey),rt=store.get('horoscope-appareil');let res;
+ if(rt)res=await fetch('https://securetoken.googleapis.com/v1/token?key='+k,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(rt)});
+ if(!rt||res.status===400)res=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
+ if(!res.ok)throw new Error('compte');
+ const d=await res.json();ses={uid:d.user_id||d.localId,tok:d.id_token||d.idToken,end:Date.now()+50*6e4};
+ store.set('horoscope-appareil',d.refresh_token||d.refreshToken);return ses}
+async function fire(path,body){
+ const s=await session(),res=await fetch(FIRE+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+s.tok,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});
+ if(res.status===404&&!body)return null;
+ if(!res.ok)throw new Error('serveur');return res.json()}
+const WHY={inconnu:"Ce code n'existe pas. Vérifie chaque caractère.",expire:'Cet abonnement est terminé. Renouvelle-le pour continuer.',suspendu:'Cet abonnement est suspendu. Contacte-nous.',appareils:"Ce code est déjà utilisé sur trop d'appareils. Contacte-nous."};
+async function check(code){
+ code=code.toUpperCase().replace(/[^0-9A-Z]/g,'');
+ if(!/^[0-9A-F]{12}$/.test(code))return{reason:'inconnu'};
+ const s=await session(),raw=await fire(`${ROOT}/codes/${code}`);if(!raw)return{reason:'inconnu'};
+ const c=doc(raw);
+ if(c.suspended)return{reason:'suspendu'};
+ if(c.expires&&new Date(c.expires)<=new Date())return{reason:'expire'};
+ const mine=put('appareils/'+s.uid,{code});
+ if(!c.devices.includes(s.uid)){
+  if(c.devices.length>=c.maxDevices)return{reason:'appareils'};
+  await fire(ROOT+':commit',{writes:[change('codes/'+code,{devices:[...c.devices,s.uid]},{updateTime:c._t}),mine]})}
+ else if(PRO?.code!==code)await fire(ROOT+':commit',{writes:[mine]});
+ const content=await fire(ROOT+'/premium/contenu');if(!content)throw new Error('contenu');
+ return{ok:true,pro:{code,expires:c.expires,content:JSON.parse(doc(content).json)}}}
+async function activate(code){
+ const d=await check(code);PRO=d.ok?d.pro:null;store.set('horoscope-pro',PRO&&JSON.stringify(PRO));gate();return d}
+// Au démarrage : copie locale si elle est encore valable, puis contrôle auprès du serveur s'il répond.
+function resume(){
+ let p=null;try{p=JSON.parse(store.get('horoscope-pro')||'null')}catch(e){}
+ if(!p?.code||!p.content||!CFG.apiKey)return;
+ if(!p.expires||new Date(p.expires)>new Date())PRO=p;
+ activate(p.code).catch(()=>{});
+}
 function gate(){
- const shut=v=>PREMIUM.includes(v)&&!(TEST&&st.test);
+ const shut=v=>PREMIUM.includes(v)&&!PRO;
  document.querySelectorAll('[data-lock]').forEach(e=>{const v=e.dataset.lock;e.hidden=!shut(v);e.innerHTML=`<svg aria-hidden="true"><use href="#cad"/></svg><h3>${LOCK[v][0]}</h3><p>${LOCK[v][1]}</p><a class="btn" href="#premium">Voir Premium</a>`});
  document.querySelectorAll('[data-badge]').forEach(e=>e.hidden=!PREMIUM.includes(e.dataset.badge));
  $('nform').hidden=shut('noms');
- $('rites').innerHTML=(shut('magie')?RITES.slice(0,1):RITES).map(([t,m,e],i)=>`<details${i?'':' open'}><summary>${t}</summary><div><b>Il te faut :</b> ${m}.<ol>${e.map(x=>`<li>${x}</li>`).join('')}</ol></div></details>`).join('');
- $('test').hidden=!TEST;$('test').setAttribute('aria-pressed',st.test);
- $('test').textContent=st.test?'Reverrouiller les sections':'Ouvrir les sections pour tester';
+ $('rites').innerHTML=RITES.concat(PRO?PRO.content.rites:[]).map(([t,m,e],i)=>`<details${i?'':' open'}><summary>${t}</summary><div><b>Il te faut :</b> ${m}.<ol>${e.map(x=>`<li>${x}</li>`).join('')}</ol></div></details>`).join('');
+ const ready=!!(CFG.apiKey&&CFG.projectId);
+ $('pro-on').hidden=!PRO;$('pro-off').hidden=!!PRO;$('pro-form').hidden=!ready;$('pro-soon').hidden=ready;
+ if(PRO)$('pro-info').textContent=`Ton abonnement est actif ${PRO.expires?'jusqu\'au '+new Date(PRO.expires).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}):'sans date de fin'}.`;
+ $('pro-price').textContent=CFG.prix||'';$('pro-price').hidden=!CFG.prix;
+ names();
 }
 function route(){
  let v=location.hash.slice(1);if(!VIEWS.includes(v))v='accueil';
@@ -370,14 +423,17 @@ for(const k of['bdate','btime','city'])$(k).addEventListener('change',e=>{st[k]=
 $('ca').addEventListener('change',e=>set({a:+e.target.value}));
 $('cb').addEventListener('change',e=>set({b:+e.target.value}));
 for(const i of NF)$(i).addEventListener('input',names);
-$('test').addEventListener('click',()=>{set({test:!st.test});gate()});
+$('pro-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button'),c=$('pro-code').value.trim();if(!c)return;
+ b.disabled=true;$('pro-msg').textContent='Vérification…';
+ try{const d=await activate(c);$('pro-msg').textContent=d.ok?'':WHY[d.reason]||'Code refusé.'}catch(x){$('pro-msg').textContent=x instanceof TypeError?'Connexion impossible. Vérifie ton internet et réessaie.':'Le service ne répond pas correctement. Réessaie plus tard ou contacte-nous.'}
+ b.disabled=false});
 addEventListener('hashchange',route);
 $('copy').addEventListener('click',async()=>{const r=read(st.s,day());let t='Horoscope copié';
  try{await navigator.clipboard.writeText(`${S[st.s][0]}, ${$('date').textContent}\n${r.gen}\nConseil : ${r.tip}\n${r.cats.map(c=>`${c[0]} : ${c[3]}`).join('\n')}`)}catch(e){t='Copie impossible ici'}
  $('copy').textContent=t;setTimeout(()=>$('copy').textContent='Copier mon horoscope',2000)});
 window.claude?.hot?.snapshot(()=>({...st,names:NF.map(i=>$(i).value)}));
-const start=d=>{if(d&&'s' in d){const{names:v,...o}=d;Object.assign(st,o);v?.forEach((x,i)=>$(NF[i]).value=x)}draw();names();gate()};
-route();draw();names();gate();
+const start=d=>{if(d&&'s' in d){const{names:v,...o}=d;Object.assign(st,o);v?.forEach((x,i)=>$(NF[i]).value=x)}draw();gate()};
+route();draw();gate();resume();gate();
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
